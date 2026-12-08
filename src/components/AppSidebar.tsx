@@ -2,200 +2,180 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import {
-  LayoutDashboard,
-  ShoppingCart,
-  Wallet,
-  Boxes,
-  Plus,
-  Truck,
-  X,
-} from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Package, X } from "lucide-react";
+import { NAV_SECTIONS, activeHref } from "./layout/nav";
+import { useSidebar } from "./layout/SidebarContext";
+import AlertsBell from "./alerts/AlertsBell";
 
-const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/ventas", label: "Ventas", icon: ShoppingCart },
-  { href: "/ventas/nueva", label: "Nueva venta", icon: Plus },
-  { href: "/inventario", label: "Inventario", icon: Boxes },
-  { href: "/caja", label: "Caja", icon: Wallet },
-  { href: "/seguimiento", label: "Seguimiento pedidos", icon: Truck },
-];
+/* =====================
+   MARCA
+===================== */
 
-interface AppSidebarProps {
-  isOpen?: boolean;
-  onClose?: () => void;
+function Brand({ showText, onNavigate }: { showText: boolean; onNavigate?: () => void }) {
+  return (
+    <Link
+      href="/"
+      onClick={onNavigate}
+      className="flex items-center gap-2.5 min-w-0 rounded-lg"
+      aria-label="Terra Suply — Inicio"
+    >
+      <Package size={22} strokeWidth={1.9} className="shrink-0" />
+      {showText && <span className="text-[19px] font-semibold tracking-tight truncate">Terra Suply</span>}
+    </Link>
+  );
 }
 
-function NavList({
-  expanded,
-  onClick,
-}: {
-  expanded?: boolean;
-  onClick?: () => void;
-}) {
-  const pathname = usePathname();
+/** Etiqueta flotante para el sidebar reducido a íconos. */
+function Tooltip({ label }: { label: string }) {
+  return (
+    <span
+      role="tooltip"
+      className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50
+        whitespace-nowrap rounded-lg bg-surface border border-line-strong text-[13px] font-medium px-2.5 py-1.5
+        shadow-lg shadow-black/50 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0
+        transition-all duration-150"
+    >
+      {label}
+    </span>
+  );
+}
+
+/* =====================
+   LISTA DE NAVEGACIÓN (compartida por PC y móvil)
+===================== */
+
+function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+  const current = activeHref(usePathname());
 
   return (
-    <nav className="px-2 py-2 space-y-0.5">
-      {navItems.map(({ href, label, icon: Icon }) => {
-        const active =
-          pathname === href ||
-          (href !== "/" && pathname.startsWith(href + "/"));
+    <nav className={collapsed ? "px-2 space-y-4" : "px-4 space-y-6"} aria-label="Navegación principal">
+      {NAV_SECTIONS.map((section, i) => (
+        <div key={section.title}>
+          {/* Como en la App Store: la primera sección va sin título. */}
+          {i > 0 &&
+            (collapsed ? (
+              <div className="mx-auto w-6 h-px bg-line mb-4" aria-hidden />
+            ) : (
+              <p className="px-2.5 mb-1.5 text-[12px] font-semibold text-muted">{section.title}</p>
+            ))}
 
-        const cls = `group relative flex items-center gap-3 py-2.5 rounded-xl
-          text-sm font-medium transition-all duration-150 cursor-pointer
-          ${expanded ? "px-3" : "justify-center px-0"}
-          ${
-            active
-              ? "bg-green-500/12 text-green-400"
-              : "text-[rgb(var(--muted))] hover:bg-[rgb(var(--card-soft))] hover:text-[rgb(var(--text))]"
-          }`;
-
-        const content = (
-          <>
-            {active && expanded && (
-              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-green-400 rounded-r-full" />
-            )}
-            <Icon
-              size={18}
-              strokeWidth={active ? 2.5 : 1.8}
-              className="shrink-0"
-            />
-            <span
-              className={`truncate whitespace-nowrap transition-opacity duration-150
-                ${expanded ? "opacity-100" : "opacity-0 w-0 overflow-hidden pointer-events-none"}`}
-            >
-              {label}
-            </span>
-          </>
-        );
-
-        return (
-          <Link key={href} href={href} className={cls} onClick={onClick}>
-            {content}
-          </Link>
-        );
-      })}
+          <ul className="space-y-0.5">
+            {section.items.map(({ href, label, icon: Icon }) => {
+              const active = current === href;
+              return (
+                <li key={href} className="relative group">
+                  <Link
+                    href={href}
+                    onClick={onNavigate}
+                    aria-current={active ? "page" : undefined}
+                    aria-label={collapsed ? label : undefined}
+                    className={`flex items-center h-9 rounded-lg text-[15px] font-medium transition-colors duration-150
+                      ${collapsed ? "justify-center w-10 mx-auto" : "gap-3 px-2.5"}
+                      ${active ? "bg-active" : "hover:bg-active/60"}`}
+                  >
+                    <Icon size={20} strokeWidth={2} className="text-accent shrink-0" />
+                    {!collapsed && <span className="truncate">{label}</span>}
+                  </Link>
+                  {collapsed && <Tooltip label={label} />}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
     </nav>
   );
 }
 
-export default function AppSidebar({ isOpen = false, onClose }: AppSidebarProps) {
-  const [expanded, setExpanded] = useState(false);
+/* =====================
+   SIDEBAR
+===================== */
 
-  // Lock body scroll when mobile drawer is open
-  useEffect(() => {
-    if (isOpen) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isOpen]);
+export default function AppSidebar() {
+  const { collapsed, toggleCollapsed, mobileOpen, closeMobile } = useSidebar();
 
   return (
     <>
-      {/* ── Desktop sidebar — hover to expand ── */}
+      {/* ── PC: sidebar fijo, se reduce a íconos con el botón o Ctrl+B ── */}
       <aside
-        onMouseEnter={() => setExpanded(true)}
-        onMouseLeave={() => setExpanded(false)}
-        className={`hidden md:flex flex-col shrink-0
-          border-r border-[rgb(var(--border))] bg-[rgb(var(--card))]
+        className={`hidden md:flex sticky top-0 h-dvh shrink-0 flex-col bg-sidebar border-r border-line z-40
           transition-[width] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)]
-          overflow-hidden
-          ${expanded ? "w-60" : "w-[60px]"}`}
+          ${collapsed ? "w-[var(--sidebar-w-collapsed)]" : "w-[var(--sidebar-w)]"}`}
       >
-        {/* Brand */}
         <div
-          className={`flex items-center border-b border-[rgb(var(--border))] py-5 transition-[padding] duration-200
-            ${expanded ? "px-4 gap-3" : "px-[10px] gap-0 justify-center"}`}
+          className={`h-16 flex items-center shrink-0 overflow-hidden
+            ${collapsed ? "justify-center" : "justify-between pl-5 pr-3"}`}
         >
-          <div className="w-8 h-8 rounded-xl bg-green-500/15 flex items-center justify-center shrink-0">
-            <LayoutDashboard size={16} className="text-green-400" />
-          </div>
-          <div
-            className={`overflow-hidden transition-opacity duration-150
-              ${expanded ? "opacity-100 ml-0" : "opacity-0 w-0"}`}
-          >
-            <p className="text-sm font-semibold leading-tight whitespace-nowrap">
-              Terra Suply System
-            </p>
-            <p className="text-[11px] text-[rgb(var(--muted))] whitespace-nowrap">
-              Panel de control
-            </p>
-          </div>
-        </div>
-
-        {/* Navigation */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden py-2">
-          <p
-            className={`text-[10px] font-semibold uppercase tracking-widest text-[rgb(var(--muted))]
-              px-3 pb-2 whitespace-nowrap transition-opacity duration-150
-              ${expanded ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-          >
-            Navegación
-          </p>
-          <NavList expanded={expanded} />
-        </div>
-
-        {/* Footer */}
-        <div className="px-3 py-4 border-t border-[rgb(var(--border))]">
-          <p
-            className={`text-[11px] text-[rgb(var(--muted))] text-center whitespace-nowrap
-              transition-opacity duration-150
-              ${expanded ? "opacity-100" : "opacity-0"}`}
-          >
-            TerraSuply &copy; {new Date().getFullYear()}
-          </p>
-        </div>
-      </aside>
-
-      {/* ── Mobile drawer (hamburger) ── */}
-      <div className="md:hidden">
-        {/* Backdrop */}
-        <div
-          onClick={onClose}
-          className={`fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-300
-            ${isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
-        />
-
-        {/* Drawer panel */}
-        <aside
-          className={`fixed top-0 left-0 z-50 h-full w-72 flex flex-col
-            bg-[rgb(var(--card))] border-r border-[rgb(var(--border))] shadow-2xl
-            transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
-            ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
-        >
-          {/* Header */}
-          <div className="flex items-center justify-between px-4 py-4 border-b border-[rgb(var(--border))] shrink-0">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-green-500/15 flex items-center justify-center">
-                <LayoutDashboard size={14} className="text-green-400" />
-              </div>
-              <span className="text-sm font-semibold">Terra Suply System</span>
+          <Brand showText={!collapsed} />
+          {!collapsed && (
+            <div className="flex items-center gap-2 shrink-0">
+              <AlertsBell className="text-accent hover:text-accent" />
+              <button
+                type="button"
+                onClick={toggleCollapsed}
+                className="btn-icon"
+                aria-label="Contraer menú"
+                title="Contraer menú (Ctrl+B)"
+              >
+                <PanelLeftClose size={18} />
+              </button>
             </div>
+          )}
+        </div>
+
+        {/* Reducido a íconos: la campana va debajo de la marca. */}
+        {collapsed && (
+          <div className="shrink-0 pb-4 px-2 relative group flex justify-center">
+            <AlertsBell className="text-accent hover:text-accent" />
+            <Tooltip label="Avisos" />
+          </div>
+        )}
+
+        {/* Sin overflow al estar reducido: si no, se cortarían las etiquetas flotantes. */}
+        <div className={`flex-1 min-h-0 pb-4 ${collapsed ? "" : "overflow-y-auto"}`}>
+          <NavList collapsed={collapsed} />
+        </div>
+
+        {collapsed && (
+          <div className="shrink-0 p-3 flex justify-center">
             <button
               type="button"
-              onClick={onClose}
-              className="w-8 h-8 rounded-lg flex items-center justify-center
-                bg-[rgb(var(--card-soft))] border border-[rgb(var(--border))]
-                text-[rgb(var(--muted))] hover:text-[rgb(var(--text))] transition-colors duration-150"
-              aria-label="Cerrar menú"
+              onClick={toggleCollapsed}
+              className="btn-icon"
+              aria-label="Expandir menú"
+              title="Expandir menú (Ctrl+B)"
             >
-              <X size={15} />
+              <PanelLeftOpen size={18} />
+            </button>
+          </div>
+        )}
+      </aside>
+
+      {/* ── Móvil: drawer lateral ── */}
+      <div className="md:hidden" aria-hidden={!mobileOpen}>
+        <div
+          onClick={closeMobile}
+          className={`fixed inset-0 z-[55] bg-black/60 transition-opacity duration-300
+            ${mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+        />
+
+        <aside
+          className={`fixed top-0 left-0 z-[56] h-dvh w-[300px] max-w-[86vw] flex flex-col
+            bg-sidebar border-r border-line shadow-2xl shadow-black/60 pt-safe
+            transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
+            ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
+          aria-label="Menú"
+          inert={!mobileOpen}
+        >
+          <div className="h-16 flex items-center justify-between pl-5 pr-3 shrink-0">
+            <Brand showText onNavigate={closeMobile} />
+            <button type="button" onClick={closeMobile} className="btn-icon" aria-label="Cerrar menú">
+              <X size={20} />
             </button>
           </div>
 
-          {/* Nav */}
-          <div className="flex-1 overflow-y-auto py-2">
-            <NavList expanded={true} onClick={onClose} />
-          </div>
-
-          {/* Footer */}
-          <div className="px-4 py-4 border-t border-[rgb(var(--border))] shrink-0">
-            <p className="text-[11px] text-[rgb(var(--muted))] text-center">
-              TerraSuply &copy; {new Date().getFullYear()}
-            </p>
+          <div className="flex-1 min-h-0 overflow-y-auto pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <NavList collapsed={false} onNavigate={closeMobile} />
           </div>
         </aside>
       </div>

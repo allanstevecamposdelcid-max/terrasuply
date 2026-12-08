@@ -1,7 +1,10 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { Lock } from "lucide-react";
+import { useStoredValue, writeStored } from "@/lib/hooks";
+import Modal, { ModalActions } from "@/components/ui/Modal";
+import Field from "@/components/ui/Field";
 
 /* =====================
    BLOQUEO DE INFORMACIÓN CONFIDENCIAL (GANANCIAS)
@@ -22,14 +25,12 @@ type ProfitCtx = {
 const Ctx = createContext<ProfitCtx>({ unlocked: false, request: () => {} });
 
 export function ProfitProvider({ children }: { children: React.ReactNode }) {
-  const [unlocked, setUnlocked] = useState(false);
+  // Se lee de sessionStorage: sigue desbloqueado al recargar la página,
+  // pero se vuelve a bloquear al cerrar el navegador.
+  const unlocked = useStoredValue(STORAGE_KEY, "session") === "1";
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
   const [error, setError] = useState(false);
-
-  useEffect(() => {
-    if (sessionStorage.getItem(STORAGE_KEY) === "1") setUnlocked(true);
-  }, []);
 
   function request() {
     if (unlocked) return;
@@ -40,8 +41,7 @@ export function ProfitProvider({ children }: { children: React.ReactNode }) {
 
   function confirm() {
     if (PIN && value === PIN) {
-      sessionStorage.setItem(STORAGE_KEY, "1");
-      setUnlocked(true);
+      writeStored(STORAGE_KEY, "1", "session");
       setOpen(false);
     } else {
       setError(true);
@@ -53,57 +53,29 @@ export function ProfitProvider({ children }: { children: React.ReactNode }) {
       {children}
 
       {open && (
-        <div
-          className="fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-4"
-          onClick={() => setOpen(false)}
+        <Modal
+          title="Información confidencial"
+          subtitle="Ingresa la contraseña para ver las ganancias."
+          size="sm"
+          onClose={() => setOpen(false)}
+          onSubmit={confirm}
+          footer={<ModalActions onCancel={() => setOpen(false)} confirmLabel="Ver" disabled={!value} />}
         >
-          <div
-            className="card p-5 w-full max-w-xs space-y-3"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-2 font-medium">
-              <Lock size={16} />
-              Información confidencial
-            </div>
-            <p className="text-xs text-muted">
-              Ingresa la contraseña para ver las ganancias.
-            </p>
-
+          <Field label="Contraseña" icon={<Lock size={12} />} error={error ? "Contraseña incorrecta" : undefined}>
             <input
               type="password"
               autoFocus
-              className="input input-bordered w-full"
+              className={`w-full ${error ? "border-fg" : ""}`}
               value={value}
+              enterKeyHint="done"
               onChange={(e) => {
                 setValue(e.target.value);
                 setError(false);
               }}
-              onKeyDown={(e) => e.key === "Enter" && confirm()}
-              placeholder="Contraseña"
+              placeholder="••••"
             />
-
-            {error && (
-              <p className="text-xs text-red-500">Contraseña incorrecta</p>
-            )}
-
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className="btn btn-ghost flex-1"
-                onClick={() => setOpen(false)}
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary flex-1"
-                onClick={confirm}
-              >
-                Ver
-              </button>
-            </div>
-          </div>
-        </div>
+          </Field>
+        </Modal>
       )}
     </Ctx.Provider>
   );
@@ -128,15 +100,18 @@ export function ProfitValue({
 
   if (unlocked) return <span className={className}>{value}</span>;
 
+  // Bloqueado: siempre el mismo estilo neutro. Antes heredaba el color
+  // del valor (rojo si había pérdida, verde si ganancia) y eso revelaba
+  // el resultado sin la contraseña.
   return (
     <button
       type="button"
       onClick={request}
-      className={`inline-flex items-center gap-1.5 text-muted hover:text-accent transition ${className ?? ""}`}
+      className="inline-flex items-center gap-1.5 w-fit py-1 text-sm font-semibold text-accent hover:underline"
       title="Información confidencial — clic para desbloquear"
     >
       <Lock size={14} />
-      <span className="text-sm">Ver</span>
+      Ver
     </button>
   );
 }

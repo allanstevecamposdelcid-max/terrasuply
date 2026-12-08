@@ -24,6 +24,17 @@ export function addDaysLocalStr(days: number): string {
 }
 
 /**
+ * Suma `days` días a una fecha YYYY-MM-DD (puede ser negativo).
+ * Función pura: no depende de la hora actual, solo de `dateStr`.
+ */
+export function addDaysToDateStr(dateStr: string, days: number): string {
+  const d = new Date(dateStr + "T00:00:00");
+  d.setDate(d.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/**
  * Convierte un timestamp completo (ej. created_at de Supabase, en UTC)
  * a la fecha local YYYY-MM-DD. Necesario para comparar contra filtros
  * de fecha calculados con `todayLocalStr()` — comparar contra

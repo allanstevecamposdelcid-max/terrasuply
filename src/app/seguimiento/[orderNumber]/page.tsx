@@ -107,14 +107,11 @@ export default function SeguimientoResultPage() {
     : "Estamos armando tu pedido con cuidado.";
 
   return (
-    <main
-      className="min-h-screen relative overflow-hidden flex items-center justify-center p-4 sm:p-6"
-      style={{ background: "rgb(var(--bg))" }}
-    >
+    <main className="min-h-screen relative overflow-hidden flex items-center justify-center p-4 sm:p-6 bg-page">
       {/* Fondo decorativo */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-green-500/10 blur-3xl animate-float-slow" />
-        <div className="absolute -bottom-28 -right-16 w-80 h-80 rounded-full bg-green-500/10 blur-3xl animate-float-slower" />
+        <div className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-accent/15 blur-3xl animate-float-slow" />
+        <div className="absolute -bottom-28 -right-16 w-80 h-80 rounded-full bg-accent/10 blur-3xl animate-float-slower" />
       </div>
 
       <div className="relative w-full max-w-md space-y-4">
@@ -128,7 +125,7 @@ export default function SeguimientoResultPage() {
           </Link>
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted">
             Terra Suply System
-            <div className="w-5 h-5 rounded-lg bg-green-500/15 flex items-center justify-center">
+            <div className="w-5 h-5 rounded-md bg-fill flex items-center justify-center">
               <Package size={11} className="text-accent" />
             </div>
           </div>
@@ -143,8 +140,8 @@ export default function SeguimientoResultPage() {
 
         {!loading && notFound && (
           <div className="card p-8 text-center space-y-3 animate-fade-in">
-            <div className="w-14 h-14 rounded-2xl bg-red-500/10 flex items-center justify-center mx-auto">
-              <Search size={22} className="text-red-500" />
+            <div className="w-14 h-14 rounded-2xl bg-fill flex items-center justify-center mx-auto">
+              <Search size={22} className="text-accent" />
             </div>
             <div>
               <p className="font-semibold">No encontramos ese pedido</p>
@@ -171,22 +168,16 @@ export default function SeguimientoResultPage() {
               <div className="flex justify-center">
                 <div
                   className={`w-20 h-20 rounded-full flex items-center justify-center ${
-                    enviado ? "bg-accent" : "bg-red-500"
-                  } ${enviado ? "animate-glow-pulse" : "animate-glow-pulse-red"}`}
+                    enviado ? "bg-accent text-white animate-glow-pulse" : "bg-fill text-accent"
+                  }`}
                 >
-                  {enviado ? (
-                    <Truck size={30} className="text-black" />
-                  ) : (
-                    <Package size={30} className="text-white" />
-                  )}
+                  {enviado ? <Truck size={32} /> : <Package size={32} />}
                 </div>
               </div>
 
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-                  Pedido #{order.order_number}
-                </p>
-                <h1 className="text-xl font-bold mt-1.5 leading-tight">
+                <p className="eyebrow">Pedido #{order.order_number}</p>
+                <h1 className="text-[24px] font-bold tracking-tight mt-1.5 leading-tight">
                   {headline}
                 </h1>
                 <p className="text-sm text-muted mt-1">{subtext}</p>
@@ -209,11 +200,11 @@ export default function SeguimientoResultPage() {
             {/* Atrasado */}
             {atrasado && (
               <div
-                className="card p-4 border-l-4 border-red-500 bg-red-500/5 flex items-start gap-2.5 animate-fade-in"
+                className="card p-4 flex items-start gap-3 animate-fade-in"
                 style={{ animationDelay: "180ms" }}
               >
-                <AlertTriangle size={16} className="shrink-0 mt-0.5 text-red-500" />
-                <p className="text-sm text-red-500">
+                <AlertTriangle size={18} className="shrink-0 mt-0.5 text-accent" />
+                <p className="text-sm font-medium">
                   Este pedido está tardando más de lo esperado. Contáctanos si
                   tienes dudas.
                 </p>
@@ -292,7 +283,7 @@ function DetailRow({
       {multiline ? (
         <p className="text-sm whitespace-pre-wrap leading-relaxed pl-[22px]">{value}</p>
       ) : (
-        <span className={`ml-auto font-medium text-right ${warn ? "text-red-500" : ""}`}>
+        <span className={`ml-auto font-medium text-right ${warn ? "text-accent font-semibold" : ""}`}>
           {value}
           {hint && <span className="block text-[11px] font-normal text-muted">{hint}</span>}
         </span>
@@ -307,11 +298,10 @@ function DetailRow({
 
 function OrderProgress({ status }: { status: "pendiente" | "enviado" }) {
   const enviado = status === "enviado";
-  // Mientras no esté enviado, el progreso se marca en rojo (en curso);
-  // al enviarse, todo el timeline pasa a verde (completado).
-  const doneBg = enviado ? "bg-accent text-black" : "bg-red-500 text-white";
-  const doneText = enviado ? "text-accent" : "text-red-500";
-  const doneLine = enviado ? "bg-accent" : "bg-red-500";
+  // Pasos completados en azul (el color de la app); pendientes en gris.
+  const doneBg = "bg-accent text-white";
+  const doneText = "text-accent";
+  const doneLine = "bg-accent";
 
   const steps = [
     { key: "recibido", label: "Confirmado", icon: CheckCircle2, done: true },
@@ -329,8 +319,8 @@ function OrderProgress({ status }: { status: "pendiente" | "enviado" }) {
             <div className="flex flex-col items-center gap-2 shrink-0" style={{ width: 68 }}>
               <div
                 className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-500 ${
-                  s.done ? doneBg : "card-soft text-muted"
-                } ${isFrontier ? (enviado ? "animate-glow-pulse" : "animate-glow-pulse-red") : ""}`}
+                  s.done ? doneBg : "bg-fill text-faint"
+                } ${isFrontier ? "animate-glow-pulse" : ""}`}
               >
                 <s.icon size={16} className={s.done ? "animate-scale-in" : ""} />
               </div>
@@ -343,10 +333,7 @@ function OrderProgress({ status }: { status: "pendiente" | "enviado" }) {
               </span>
             </div>
             {!isLast && (
-              <div
-                className="flex-1 h-[3px] mt-[18px] rounded-full overflow-hidden"
-                style={{ background: "rgb(var(--border))" }}
-              >
+              <div className="flex-1 h-[3px] mt-[18px] rounded-full overflow-hidden bg-fill">
                 <div
                   className={`h-full transition-all duration-700 ease-out ${doneLine}`}
                   style={{ width: steps[idx + 1].done ? "100%" : "0%" }}
