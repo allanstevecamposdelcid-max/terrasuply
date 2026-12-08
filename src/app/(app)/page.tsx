@@ -13,6 +13,7 @@ import DateRangeFilter from "@/components/ui/DateRangeFilter";
 import StatCard from "@/components/ui/StatCard";
 import { Section } from "@/components/ui/Panel";
 import { ProfitValue } from "@/components/ProfitGate";
+import AlertsBell from "@/components/alerts/AlertsBell";
 
 /* ======================
    TYPES
@@ -45,8 +46,9 @@ function longDate(dateStr: string) {
 
 /* ======================
    PAGE
-   Los pendientes ("Requiere atención") ya no van aquí: se avisan al
-   entrar a la app y quedan en la campana (components/alerts).
+   Los pendientes ("Requiere atención") no se listan aquí: se avisan al
+   entrar a la app y se vuelven a abrir con la campana del encabezado
+   (components/alerts).
 ====================== */
 
 const EMPTY = { sales: [] as Sale[], expenses: [] as Expense[] };
@@ -100,7 +102,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow={isClient ? longDate(today) : ""} title="Inicio" />
+      <PageHeader eyebrow={isClient ? longDate(today) : ""} title="Inicio" actions={<AlertsBell />} />
 
       <Section title="Resultados del periodo">
         <DateRangeFilter range={range} />

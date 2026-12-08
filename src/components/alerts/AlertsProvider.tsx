@@ -23,8 +23,8 @@ const Ctx = createContext<AlertsCtx | null>(null);
 
 /**
  * Avisos de "Requiere atención": al entrar a la app, en la pantalla que sea,
- * se muestran como notificación (Ver / Aceptar / Cancelar). Después quedan
- * en la campana del menú.
+ * se muestran como notificación (Ver / Aceptar / Cancelar). Después se
+ * pueden volver a abrir con la campana de Inicio.
  */
 export function AlertsProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -78,8 +78,7 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** null fuera de <AlertsProvider> (páginas públicas como Seguimiento). */
 export function useAlerts() {
-  const ctx = useContext(Ctx);
-  if (!ctx) throw new Error("useAlerts debe usarse dentro de <AlertsProvider>");
-  return ctx;
+  return useContext(Ctx);
 }

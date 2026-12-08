@@ -7,7 +7,7 @@ import { stockLevel } from "./stock";
 /* =====================
    AVISOS ("Requiere atención")
    Pedidos atrasados, productos en o bajo el mínimo y ventas sin costo
-   DTF. Se avisan al entrar a la app y quedan en la campana. Usan las
+   DTF. Se avisan al entrar a la app y quedan en la campana de Inicio. Usan las
    mismas reglas que los filtros de Ventas e Inventario.
 ===================== */
 

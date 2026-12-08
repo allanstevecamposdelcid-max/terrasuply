@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { Menu, Package } from "lucide-react";
 import { useSidebar } from "./layout/SidebarContext";
-import AlertsBell from "./alerts/AlertsBell";
 
 /**
- * Barra superior en móvil (estilo iOS): menú, marca y la campana de avisos.
+ * Barra superior en móvil (estilo iOS): menú y marca.
  * El nombre de la sección ya lo muestra el título grande de cada página.
  */
 export default function MobileTopBar() {
@@ -29,8 +28,6 @@ export default function MobileTopBar() {
           <Package size={20} strokeWidth={1.9} className="shrink-0" />
           <span className="text-[17px] font-semibold tracking-tight truncate">Terra Suply</span>
         </Link>
-
-        <AlertsBell className="w-10 h-10 text-accent hover:text-accent" />
       </div>
     </header>
   );

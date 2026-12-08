@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen, Package, X } from "lucide-react";
 import { NAV_SECTIONS, activeHref } from "./layout/nav";
 import { useSidebar } from "./layout/SidebarContext";
-import AlertsBell from "./alerts/AlertsBell";
 
 /* =====================
    MARCA
@@ -108,28 +107,17 @@ export default function AppSidebar() {
         >
           <Brand showText={!collapsed} />
           {!collapsed && (
-            <div className="flex items-center gap-2 shrink-0">
-              <AlertsBell className="text-accent hover:text-accent" />
-              <button
-                type="button"
-                onClick={toggleCollapsed}
-                className="btn-icon"
-                aria-label="Contraer menú"
-                title="Contraer menú (Ctrl+B)"
-              >
-                <PanelLeftClose size={18} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              className="btn-icon"
+              aria-label="Contraer menú"
+              title="Contraer menú (Ctrl+B)"
+            >
+              <PanelLeftClose size={18} />
+            </button>
           )}
         </div>
-
-        {/* Reducido a íconos: la campana va debajo de la marca. */}
-        {collapsed && (
-          <div className="shrink-0 pb-4 px-2 relative group flex justify-center">
-            <AlertsBell className="text-accent hover:text-accent" />
-            <Tooltip label="Avisos" />
-          </div>
-        )}
 
         {/* Sin overflow al estar reducido: si no, se cortarían las etiquetas flotantes. */}
         <div className={`flex-1 min-h-0 pb-4 ${collapsed ? "" : "overflow-y-auto"}`}>
