@@ -1,14 +1,12 @@
 @import "tailwindcss";
 
-/* La app tiene un solo tema oscuro (estilo App Store). La clase .dark
-   queda fija en <html>; la variante se mantiene por compatibilidad. */
-@custom-variant dark (&:where(.dark, .dark *));
-
 /* ======================
    PALETA
    Tomada del diseño de referencia (App Store): solo grises y UN azul
    de acento. No agregar otros colores (ni verde, ni rojo, ni ámbar):
    los estados se distinguen con blanco, azul y gris.
+   Tema oscuro por defecto; el claro (data-theme="light" en <html>)
+   cambia los mismos nombres de color, así los componentes no cambian.
    ====================== */
 
 @theme {
@@ -25,6 +23,46 @@
   --color-fg-muted: #adadad; /* texto secundario */
   --color-faint: #939394; /* placeholders e íconos inactivos */
   --color-accent: #007aff; /* único color de acento */
+  --color-fill-strong: rgb(118 118 128 / 0.36); /* hover de botones secundarios */
+  --color-tint: rgb(255 255 255 / 0.08); /* resaltado suave (hover, contadores) */
+  --color-tint-strong: rgb(255 255 255 / 0.16); /* opción elegida en controles */
+  --color-shade: #000; /* color de las sombras (shadow-shade/60) */
+}
+
+/* light:… y dark:… siguen el botón de sol y luna, no el tema del sistema. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+@custom-variant dark (&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *));
+
+/* Tema claro: los mismos grises y el mismo azul, como la App Store en claro. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-page: #f2f2f7;
+  --color-sidebar: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-soft: rgb(0 0 0 / 0.04);
+  --color-field: #ffffff;
+  --color-active: #e8e8ed;
+  --color-line: #e5e5ea;
+  --color-line-strong: #d1d1d6;
+  --color-fill: rgb(118 118 128 / 0.12);
+  --color-fg: #1d1d1f;
+  --color-fg-muted: #6e6e73;
+  --color-faint: #8e8e93;
+  --color-fill-strong: rgb(118 118 128 / 0.2);
+  --color-tint: rgb(0 0 0 / 0.06);
+  --color-tint-strong: #ffffff;
+  /* Sobre fondo claro, las sombras oscuras se ven sucias: se suavizan todas. */
+  --color-shade: rgb(0 0 0 / 0.28);
+}
+
+/* En claro, las tarjetas blancas necesitan una sombra leve para separarse del fondo. */
+html[data-theme="light"] .card {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 0 0 1px rgb(0 0 0 / 0.03);
+}
+
+html[data-theme="light"] ::selection {
+  background-color: rgb(0 122 255 / 0.22);
+  color: var(--color-fg);
 }
 
 :root {
@@ -206,7 +244,7 @@
     background-color: var(--color-surface);
     border: 1px solid var(--color-line-strong);
     border-radius: 12px;
-    box-shadow: 0 18px 48px rgb(0 0 0 / 0.55);
+    box-shadow: 0 18px 48px color-mix(in oklab, var(--color-shade) 55%, transparent);
     overflow: auto;
   }
 
@@ -224,7 +262,7 @@
 
   .dropdown-item:hover:not(:disabled),
   .dropdown-item[data-active="true"] {
-    background-color: rgb(255 255 255 / 0.07);
+    background-color: var(--color-tint);
   }
 
   .dropdown-label {
@@ -277,7 +315,7 @@
   }
 
   .btn-soft:hover:not(:disabled) {
-    background-color: rgb(118 118 128 / 0.36);
+    background-color: var(--color-fill-strong);
   }
 
   .btn-ghost {
@@ -300,14 +338,15 @@
     background-color: rgb(255 255 255 / 0.3);
   }
 
-  /* Blanco: acciones que borran (sin rojo, siguiendo la paleta) */
+  /* Color del texto (blanco en oscuro, negro en claro): acciones que
+     borran (sin rojo, siguiendo la paleta) */
   .btn-strong {
     background-color: var(--color-fg);
     color: var(--color-page);
   }
 
   .btn-strong:hover:not(:disabled) {
-    background-color: #fff;
+    opacity: 0.88;
   }
 
   .btn-sm {

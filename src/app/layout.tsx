@@ -1,5 +1,6 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { THEME_SCRIPT } from "@/lib/themeScript";
 import "./globals.css";
 
 // En iPhone/Mac se usa la fuente del sistema (SF Pro, la de la App Store);
@@ -11,10 +12,8 @@ export const metadata: Metadata = {
   description: "Sistema de ventas y control diario",
 };
 
-export const viewport: Viewport = {
-  themeColor: "#151515",
-  colorScheme: "dark",
-};
+// El color de la barra del navegador (theme-color) lo pone el script del
+// tema, porque cambia con el tema elegido.
 
 export default function RootLayout({
   children,
@@ -22,7 +21,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className={`dark ${inter.variable}`}>
+    // suppressHydrationWarning: el script del tema puede poner
+    // data-theme="light" en <html> antes de que cargue React.
+    <html lang="es" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

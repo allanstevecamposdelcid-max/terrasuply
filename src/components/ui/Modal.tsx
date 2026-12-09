@@ -73,11 +73,11 @@ export default function Modal({
     >
       <div
         className={`w-full ${width} max-h-[92dvh] flex flex-col overflow-hidden bg-surface
-          rounded-t-[20px] sm:rounded-[20px] shadow-2xl shadow-black/60 animate-sheet-in`}
+          rounded-t-[20px] sm:rounded-[20px] shadow-2xl shadow-shade/60 animate-sheet-in`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Agarradera de hoja (iOS) */}
-        <span className="sm:hidden mx-auto mt-2 w-9 h-1 rounded-full bg-white/20 shrink-0" aria-hidden />
+        <span className="sm:hidden mx-auto mt-2 w-9 h-1 rounded-full bg-fg/20 shrink-0" aria-hidden />
 
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b shrink-0">
           <div className="min-w-0">

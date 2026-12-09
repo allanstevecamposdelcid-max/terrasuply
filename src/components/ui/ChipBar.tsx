@@ -48,7 +48,7 @@ export default function ChipBar<T extends string>({
             aria-selected={active}
             onClick={() => onChange(o.value)}
             className={`shrink-0 inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[13px] font-semibold
-              whitespace-nowrap transition ${active ? "bg-accent text-white" : "bg-fill text-fg hover:bg-white/[0.14]"}`}
+              whitespace-nowrap transition ${active ? "bg-accent text-white" : "bg-fill text-fg hover:bg-fill-strong"}`}
           >
             {o.label}
             {o.count !== undefined && (

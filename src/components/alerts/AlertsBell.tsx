@@ -19,7 +19,7 @@ export default function AlertsBell() {
     <button
       type="button"
       onClick={show}
-      className="btn-icon relative w-9 h-9 bg-fill text-accent hover:text-accent hover:bg-[rgb(118_118_128/0.36)]"
+      className="btn-icon relative w-9 h-9 bg-fill text-accent hover:text-accent hover:bg-fill-strong"
       aria-label={count > 0 ? `Avisos: ${count} pendientes` : "Avisos"}
       title="Avisos"
       aria-haspopup="dialog"

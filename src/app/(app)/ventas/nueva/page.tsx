@@ -238,7 +238,7 @@ export default function NuevaVentaPage() {
                               onClick={() => patch(i.product.id, { image_url: null })}
                               title="Quitar imagen"
                               aria-label="Quitar imagen"
-                              className="absolute -top-2 -right-2 bg-fg text-page rounded-full p-1 shadow-md shadow-black/50"
+                              className="absolute -top-2 -right-2 bg-fg text-page rounded-full p-1 shadow-md shadow-shade/50"
                             >
                               <X size={12} />
                             </button>
@@ -395,7 +395,7 @@ export default function NuevaVentaPage() {
           typing ? "opacity-0 pointer-events-none" : ""
         }`}
       >
-        <div className="rounded-[18px] bg-surface/90 backdrop-blur-xl border border-line-strong shadow-2xl shadow-black/70 pl-4 pr-2 py-2 flex items-center gap-3">
+        <div className="rounded-[18px] bg-surface/90 backdrop-blur-xl border border-line-strong shadow-2xl shadow-shade/70 pl-4 pr-2 py-2 flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold uppercase tracking-[0.02em] text-muted">
               Total · {plural(unidades, "unidad", "unidades")}

@@ -2,24 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeftClose, PanelLeftOpen, Package, X } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { NAV_SECTIONS, activeHref } from "./layout/nav";
 import { useSidebar } from "./layout/SidebarContext";
+import ThemeToggle from "./ui/ThemeToggle";
 
 /* =====================
    MARCA
 ===================== */
 
 function Brand({ showText, onNavigate }: { showText: boolean; onNavigate?: () => void }) {
+  // Solo el nombre, sin ícono: con el menú reducido no se muestra.
+  if (!showText) return null;
   return (
     <Link
       href="/"
       onClick={onNavigate}
-      className="flex items-center gap-2.5 min-w-0 rounded-lg"
+      className="flex items-center min-w-0 rounded-lg"
       aria-label="Terra Suply — Inicio"
     >
-      <Package size={22} strokeWidth={1.9} className="shrink-0" />
-      {showText && <span className="text-[19px] font-semibold tracking-tight truncate">Terra Suply</span>}
+      <span className="text-[19px] font-semibold tracking-tight truncate">Terra Suply</span>
     </Link>
   );
 }
@@ -31,7 +33,7 @@ function Tooltip({ label }: { label: string }) {
       role="tooltip"
       className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50
         whitespace-nowrap rounded-lg bg-surface border border-line-strong text-[13px] font-medium px-2.5 py-1.5
-        shadow-lg shadow-black/50 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0
+        shadow-lg shadow-shade/50 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0
         transition-all duration-150"
     >
       {label}
@@ -86,6 +88,16 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
   );
 }
 
+/** Pie del menú en PC: tema claro u oscuro (sol y luna). */
+function AppearanceRow() {
+  return (
+    <div className="shrink-0 flex items-center justify-between gap-3 pl-6.5 pr-4 py-3 border-t border-line">
+      <span className="text-[13px] font-medium text-muted">Apariencia</span>
+      <ThemeToggle />
+    </div>
+  );
+}
+
 /* =====================
    SIDEBAR
 ===================== */
@@ -124,8 +136,9 @@ export default function AppSidebar() {
           <NavList collapsed={collapsed} />
         </div>
 
-        {collapsed && (
-          <div className="shrink-0 p-3 flex justify-center">
+        {collapsed ? (
+          <div className="shrink-0 p-3 flex flex-col items-center gap-1">
+            <ThemeToggle variant="icon" />
             <button
               type="button"
               onClick={toggleCollapsed}
@@ -136,6 +149,8 @@ export default function AppSidebar() {
               <PanelLeftOpen size={18} />
             </button>
           </div>
+        ) : (
+          <AppearanceRow />
         )}
       </aside>
 
@@ -149,7 +164,7 @@ export default function AppSidebar() {
 
         <aside
           className={`fixed top-0 left-0 z-[56] h-dvh w-[300px] max-w-[86vw] flex flex-col
-            bg-sidebar border-r border-line shadow-2xl shadow-black/60 pt-safe
+            bg-sidebar border-r border-line shadow-2xl shadow-shade/60 pt-safe
             transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
             ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
           aria-label="Menú"

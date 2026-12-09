@@ -55,7 +55,7 @@ export default function MobileBottomNav() {
             aria-label="Nueva venta"
             aria-current={current === "/ventas/nueva" ? "page" : undefined}
             className="w-12 h-12 -mt-6 rounded-full flex items-center justify-center bg-accent text-white
-              shadow-lg shadow-black/50 ring-4 ring-page transition-transform active:scale-95"
+              shadow-lg shadow-shade/50 ring-4 ring-page transition-transform active:scale-95"
           >
             <Plus size={24} strokeWidth={2.5} />
           </Link>

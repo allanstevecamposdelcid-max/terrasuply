@@ -33,7 +33,7 @@ function Toaster() {
           key={t.id}
           role={t.tone === "error" ? "alert" : undefined}
           className="pointer-events-auto w-full sm:w-auto sm:min-w-[300px] max-w-md flex items-center gap-3
-            rounded-[14px] bg-surface/95 backdrop-blur-xl border border-line-strong shadow-2xl shadow-black/70
+            rounded-[14px] bg-surface/95 backdrop-blur-xl border border-line-strong shadow-2xl shadow-shade/70
             pl-4 pr-2 py-2 text-[14px] animate-toast"
         >
           {t.tone === "success" && <CheckCircle2 size={18} className="text-accent shrink-0" aria-hidden />}
@@ -92,7 +92,7 @@ function ConfirmDialog() {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={pending.message ? messageId : undefined}
-        className="w-full max-w-[340px] bg-surface rounded-[20px] shadow-2xl shadow-black/70 p-5 text-center animate-pop-in"
+        className="w-full max-w-[340px] bg-surface rounded-[20px] shadow-2xl shadow-shade/70 p-5 text-center animate-pop-in"
         onClick={(e) => e.stopPropagation()}
       >
         <p id={titleId} className="text-[17px] font-semibold leading-snug">

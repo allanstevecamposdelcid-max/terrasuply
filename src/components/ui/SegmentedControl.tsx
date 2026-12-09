@@ -43,13 +43,13 @@ export default function SegmentedControl<T extends string>({
             onClick={() => onChange(o.value)}
             className={`flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-[8px] text-[13px] font-semibold
               whitespace-nowrap transition-all
-              ${active ? "bg-white/[0.16] text-fg shadow-sm shadow-black/40" : "text-muted hover:text-fg"}`}
+              ${active ? "bg-tint-strong text-fg shadow-sm shadow-shade/40" : "text-muted hover:text-fg"}`}
           >
             {o.label}
             {o.count !== undefined && (
               <span
                 className={`min-w-[18px] px-1 rounded-full text-[11px] leading-[18px] text-center tabular-nums
-                  ${o.highlight && o.count > 0 ? "bg-accent text-white" : active ? "bg-white/15" : "bg-white/[0.08]"}`}
+                  ${o.highlight && o.count > 0 ? "bg-accent text-white" : active ? "bg-white/15 light:bg-fill" : "bg-tint"}`}
               >
                 {o.count}
               </span>
